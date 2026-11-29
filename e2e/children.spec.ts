@@ -105,6 +105,8 @@ test.describe("children (Phase 2)", () => {
   });
 
   test("medical notes: branch manager reads them, front desk cannot", async ({ page }) => {
+    // Two sign-ins and several pages: about 25 s on the phone profile, close to the default 30 s.
+    test.setTimeout(90_000);
     const [kid] = await ownerQuery<{ id: string; allergies: string }>(
       (sql) => sql`select m.student_id as id, m.allergies from student_medical m join branch b on b.id = m.branch_id
                    where b.code = 'A' and m.allergies is not null limit 1`,

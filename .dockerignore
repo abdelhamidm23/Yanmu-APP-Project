@@ -9,3 +9,4 @@ backups
 playwright-report
 test-results
 coverage
+.backup-passphrase

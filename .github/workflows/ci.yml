@@ -69,3 +69,58 @@ jobs:
           name: playwright-report
           path: playwright-report
           retention-days: 7
+
+  # The server kit (deploy/), run for real: build the production image, put a staging server on with
+  # deploy/deploy.sh (database in a container), back it up and restore the backup into a throwaway
+  # database. Same scripts the DevOps freelancer runs (deploy/RUNBOOK.md).
+  deploy-kit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Shell scripts pass shellcheck
+        run: shellcheck -x -S warning deploy/*.sh
+      - name: Tools used by the backup
+        run: sudo apt-get update -q && sudo apt-get install -y -q rclone gnupg
+      - name: A staging server's settings (made-up data, database in a container)
+        run: |
+          rand() { openssl rand -base64 64 | tr -dc 'A-Za-z0-9' | cut -c1-"$1"; }
+          app_pw="$(rand 32)"; owner_pw="$(rand 32)"
+          cat > .env <<ENV
+          APP_ENV=staging
+          DEMO_MODE=true
+          APP_DOMAIN=localhost
+          BETTER_AUTH_URL=https://localhost
+          BETTER_AUTH_SECRET=$(rand 48)
+          APP_DB_PASSWORD=$app_pw
+          COMPOSE_PROFILES=local-db
+          DB_OWNER_PASSWORD=$owner_pw
+          DATABASE_URL=postgres://yanmu_app:$app_pw@db:5432/yanmu
+          MIGRATION_DATABASE_URL=postgres://yanmu:$owner_pw@db:5432/yanmu
+          DEV_USER_PASSWORD=$(rand 12)-Demo
+          BACKUP_REMOTE=/tmp/backup-remote
+          ENV
+          sed -i 's/^ *//' .env
+          rand 40 > .backup-passphrase
+          mkdir -p /tmp/backup-remote
+      - name: Unsafe settings are refused (production with demo data)
+        run: |
+          sed 's/^APP_ENV=staging/APP_ENV=production/' .env > /tmp/bad.env
+          set -a; . /tmp/bad.env; set +a
+          ! node scripts/ops/check-env.mjs
+      - name: deploy/deploy.sh puts the staging server on
+        run: deploy/deploy.sh HEAD
+      - name: The app answers through HTTPS (Caddy) and refuses to run unsafely
+        run: |
+          curl -fsk https://localhost/api/health
+          curl -fsk -o /dev/null -w '%{http_code}\n' https://localhost/ar/login
+          curl -fskI https://localhost/ar/login | grep -i strict-transport-security
+      - name: deploy/backup.sh makes an encrypted backup and copies it away
+        run: BACKUP_DIR=/tmp/backups deploy/backup.sh && ls -l /tmp/backup-remote
+      - name: deploy/restore.sh --test restores it into a throwaway database
+        run: deploy/restore.sh --test latest
+      - name: Logs if something failed
+        if: failure()
+        run: docker compose -f docker-compose.prod.yml logs --tail 200

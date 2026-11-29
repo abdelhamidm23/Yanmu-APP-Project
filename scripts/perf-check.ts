@@ -23,7 +23,7 @@ const PLAN: { email: string; paths: string[] }[] = [
   { email: "branch.manager@yanmu.test", paths: ["/ar/today", "/ar/children", "/ar/today/roster", "/ar/daily-close", "/ar/more"] },
   { email: "front.desk@yanmu.test", paths: ["/ar/paid"] },
   { email: "accountant@yanmu.test", paths: ["/ar/money", "/ar/invoices", "/ar/payment", "/ar/month-close"] },
-  { email: "owner@yanmu.test", paths: ["/ar/home", "/ar/branches", "/ar/inbox", "/ar/home/overdue_tuition"] },
+  { email: "owner@yanmu.test", paths: ["/ar/home", "/ar/branches", "/ar/inbox", "/ar/home/money_overdue"] },
 ];
 
 interface Result {

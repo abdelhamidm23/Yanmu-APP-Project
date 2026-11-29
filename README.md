@@ -12,7 +12,8 @@ A phone-first web app for the Walid Ibrahim Group's two Yanmu nursery branches: 
 - **Phase 2 (children)** — children, families and guardians, enrollment by age band with the licence cap, waitlist, transfers, withdrawals, medical notes and consents, and the spreadsheet import with undo.
 - **Phase 3 (attendance)** — roll call on a class phone that keeps working without a connection, check-out only to an approved adult (a refusal is recorded and shown to the branch manager), the branch manager's **Today** screen with attendance and staff : children ratios by room, the day's room roster, staff records, the fingerprint machine file (Hikvision) with column matching, preview and undo, and quick PIN sign-in for shared class phones.
 
-The other tabs are placeholders that say which phase fills them in.
+- **Phases 4 to 7** — money (fees, invoices, payments, cash box, expenses, approvals), safety (incidents, alerts, issues), closing the day and the month, and the owner's Home with figures, branch comparison and reports.
+- **Phase 8 (hardening and handover)** — the server kit for Huawei Cloud Cairo or an Egyptian VPS ([`deploy/RUNBOOK.md`](deploy/RUNBOOK.md), in Arabic [`deploy/RUNBOOK.ar.md`](deploy/RUNBOOK.ar.md)), encrypted backups to a second place in Egypt with a quarterly restore test, a security review with its fixes, a slow-phone speed check (`pnpm perf`), and Arabic guides for every role ([`docs/guides/ar/`](docs/guides/ar/README.md)).
 
 ## Online demo
 

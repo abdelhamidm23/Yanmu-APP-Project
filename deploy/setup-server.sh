@@ -69,7 +69,7 @@ chown -R yanmu:yanmu "$APP_DIR"
 install -d -o yanmu -g yanmu -m 700 /var/backups/yanmu
 
 say "5/7 Settings (.env) with fresh random passwords"
-rand() { openssl rand -base64 48 | tr -dc 'A-Za-z0-9' | head -c "$1"; }
+rand() { openssl rand -base64 64 | tr -dc 'A-Za-z0-9' | cut -c1-"$1"; }
 if [ ! -f "$APP_DIR/.env" ]; then
   app_pw="$(rand 32)"
   owner_pw="$(rand 32)"
