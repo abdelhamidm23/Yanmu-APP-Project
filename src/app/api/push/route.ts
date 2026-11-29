@@ -5,9 +5,10 @@ import { withUserDb } from "@/db/rls";
 import { pushSubscription } from "@/db/schema";
 import { getCurrentUser } from "@/lib/session";
 import { pushPublicKey } from "@/lib/notifier";
+import { isPushServiceUrl } from "@/lib/push-endpoint";
 
 const subscription = z.object({
-  endpoint: z.url().max(1000).refine((u) => u.startsWith("https://")),
+  endpoint: z.url().max(1000).refine(isPushServiceUrl),
   keys: z.object({ p256dh: z.string().min(10).max(200), auth: z.string().min(8).max(100) }),
 });
 

@@ -44,7 +44,7 @@ export async function GrantGrid({
                 {columns.map((c) => {
                   const scope = c.id;
                   const allowed =
-                    (scope === "all" ? !BRANCH_ONLY.includes(role) : !ORG_ONLY.includes(role)) && (role !== "owner" || canGrantOwner);
+                    (scope === "all" ? !BRANCH_ONLY.includes(role) : !ORG_ONLY.includes(role)) && ((role !== "owner" && role !== "company_manager") || canGrantOwner);
                   const value = `${role}:${scope}`;
                   return (
                     <td key={c.id} className="px-2 text-center">

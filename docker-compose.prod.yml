@@ -1,0 +1,104 @@
+# Production and staging servers (spec §15.2). Development uses docker-compose.yml instead.
+#
+# One server = one environment (production OR staging), set by APP_ENV in .env.
+# Normally you do not run this file by hand: deploy/deploy.sh builds, migrates, starts and checks.
+#
+#   app      the web app (port 3000 inside; only Caddy talks to it)
+#   caddy    HTTPS in front of the app: gets and renews the certificate for APP_DOMAIN by itself
+#   tools    the same image, for one-off commands: migrations, daily jobs, creating the first owner
+#   db       ONLY for the budget option (a VPS without a managed database): start with
+#            COMPOSE_PROFILES=local-db in .env. With Huawei RDS (recommended) leave it off and point
+#            DATABASE_URL / MIGRATION_DATABASE_URL at the RDS address instead.
+#
+# Personal data stays on this server and the database (both in Egypt). Nothing here sends data abroad.
+name: yanmu-${APP_ENV:?set APP_ENV in .env}
+
+x-app: &app
+  image: yanmu-app:${APP_VERSION:-latest}
+  build:
+    context: .
+    dockerfile: deploy/Dockerfile
+    args:
+      APP_VERSION: ${APP_VERSION:-latest}
+  env_file: .env
+  environment:
+    APP_VERSION: ${APP_VERSION:-latest}
+    NEXT_TELEMETRY_DISABLED: "1"
+    # The alert job (spec §10) runs inside the web app every minute.
+    ALERTS_TICK: "on"
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options: { max-size: "20m", max-file: "5" }
+
+services:
+  app:
+    <<: *app
+    expose: ["3000"]
+    depends_on:
+      db:
+        condition: service_healthy
+        required: false
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:3000/api/health"]
+      interval: 30s
+      timeout: 5s
+      start_period: 40s
+      retries: 3
+
+  tools:
+    <<: *app
+    profiles: ["tools"]
+    restart: "no"
+    environment:
+      APP_VERSION: ${APP_VERSION:-latest}
+      NEXT_TELEMETRY_DISABLED: "1"
+      ALERTS_TICK: "off"
+    depends_on:
+      db:
+        condition: service_healthy
+        required: false
+    command: ["pnpm", "-s", "jobs"]
+
+  caddy:
+    image: caddy:2.8-alpine
+    restart: unless-stopped
+    depends_on: [app]
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:?set APP_DOMAIN in .env}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    logging:
+      driver: json-file
+      options: { max-size: "20m", max-file: "5" }
+
+  db:
+    image: postgres:16-alpine
+    profiles: ["local-db"]
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: yanmu
+      POSTGRES_PASSWORD: ${DB_OWNER_PASSWORD:-}
+      POSTGRES_DB: yanmu
+      TZ: UTC
+    # Not published on the server's network: only the app and the tools reach it.
+    expose: ["5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U yanmu -d yanmu"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    shm_size: 256mb
+
+volumes:
+  caddy_data:
+  caddy_config:
+  pgdata:

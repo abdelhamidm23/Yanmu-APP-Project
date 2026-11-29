@@ -46,6 +46,9 @@ export default async function EditUserPage({
   if (!data) notFound();
   const { u, grants, branches, rooms, assigned } = data;
   const isSelf = u.id === me.id;
+  // The owner's and company managers' accounts are the owner's to change (drizzle/0017).
+  const protectedAccount = grants.some((g) => g.branchId === null && (g.role === "owner" || g.role === "company_manager"));
+  const locked = !isSelf && protectedAccount && !isOwner(me);
   // Teachers: pick the rooms they look after, in the branches where they teach.
   const teacherBranches = grants.filter((g) => g.role === "teacher").map((g) => g.branchId);
   const teacherRooms = rooms.filter((r) => teacherBranches.includes(null) || teacherBranches.includes(r.branchId));
@@ -64,12 +67,15 @@ export default async function EditUserPage({
             branches={branches.map((b) => ({ id: b.id, name: localName(b, locale) }))}
             selected={grants.map((g) => ({ role: g.role, branchId: g.branchId }))}
             canGrantOwner={isOwner(me)}
-            disabled={isSelf}
+            disabled={isSelf || locked}
           />
           {isSelf ? <p className="text-meta text-muted">{t("result.self")}</p> : null}
-          <Button type="submit" className="self-start">
-            {t("common.save")}
-          </Button>
+          {locked ? <p className="text-meta text-muted" data-testid="owner-only">{t("result.ownerOnly")}</p> : null}
+          {locked ? null : (
+            <Button type="submit" className="self-start">
+              {t("common.save")}
+            </Button>
+          )}
         </form>
       </Card>
 
@@ -99,7 +105,7 @@ export default async function EditUserPage({
         </Card>
       ) : null}
 
-      {!isSelf ? (
+      {!isSelf && !locked ? (
         <Card className="flex flex-col gap-4">
           <h2 className="text-section-title font-semibold">{t("users.tempPassword")}</h2>
           <ResetPasswordForm userId={u.id} />

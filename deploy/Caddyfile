@@ -1,0 +1,39 @@
+# HTTPS in front of the app (docker-compose.prod.yml). Caddy gets a free certificate for APP_DOMAIN
+# from Let's Encrypt and renews it by itself; ports 80 and 443 must be open to the internet.
+{
+	# No usage data is sent anywhere.
+	admin off
+}
+
+{$APP_DOMAIN} {
+	encode zstd gzip
+
+	header {
+		# Browsers only ever talk to this site over HTTPS (one year).
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+
+	# Large enough for photos and signed forms (5 MB each, a few per form).
+	request_body {
+		max_size 25MB
+	}
+
+	reverse_proxy app:3000 {
+		health_uri /api/health
+		health_interval 30s
+	}
+
+	log {
+		output stdout
+		# The address bar can hold search words (a child's name); keep only the path in the log.
+		format filter {
+			wrap console
+			fields {
+				request>uri regexp \?.*$ ""
+				request>headers>Cookie delete
+				request>headers>Authorization delete
+			}
+		}
+	}
+}

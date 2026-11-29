@@ -15,3 +15,7 @@ coverage/
 
 # Written by `next dev`; project rules live in CLAUDE.md
 AGENTS.md
+
+# Server-side deployment state (deploy/deploy.sh) and the backup passphrase: never commit
+.deploy/
+.backup-passphrase

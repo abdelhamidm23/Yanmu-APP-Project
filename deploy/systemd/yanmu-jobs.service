@@ -1,0 +1,11 @@
+[Unit]
+Description=Yanmu nursery app: daily money jobs (late fees, the month's invoices, figures)
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=yanmu
+WorkingDirectory=/opt/yanmu
+ExecStart=/opt/yanmu/deploy/run-tool.sh pnpm -s jobs
+TimeoutStartSec=30min

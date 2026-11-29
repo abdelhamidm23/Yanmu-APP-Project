@@ -120,6 +120,13 @@
       "when": 1795432124507,
       "tag": "0016_phase7_home",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1795432224507,
+      "tag": "0017_phase8_security",
+      "breakpoints": true
     }
   ]
 }
