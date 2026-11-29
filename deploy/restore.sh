@@ -43,13 +43,21 @@ if [ "$mode" = --test ]; then
   say "Starting a temporary database ($name)"
   docker run -d --rm --name "$name" -e POSTGRES_PASSWORD=restoretest -e POSTGRES_DB=restore "$PG_IMAGE" >/dev/null
   trap 'docker rm -f "$name" >/dev/null 2>&1; rm -rf "$work"' EXIT
-  for _ in $(seq 1 30); do docker exec "$name" pg_isready -U postgres -d restore >/dev/null 2>&1 && break; sleep 1; done
+  # A new database container starts once to set itself up (socket only), stops, then starts for real.
+  # Only the real start listens on TCP, so wait for that one.
+  ready=0
+  for _ in $(seq 1 60); do
+    if docker exec "$name" pg_isready -h 127.0.0.1 -U postgres -d restore >/dev/null 2>&1; then ready=1; break; fi
+    sleep 1
+  done
+  [ "$ready" = 1 ] || fail "The temporary database did not start."
+  pg() { docker exec -i "$name" "$@" -h 127.0.0.1 -U postgres -d restore; }
   say "Restoring $which into it"
-  docker exec "$name" psql -q -U postgres -d restore -c "create role yanmu_app login" >/dev/null
-  docker exec -i "$name" pg_restore --no-owner --exit-on-error -U postgres -d restore < "$work/backup.dump"
+  pg psql -q -c "create role yanmu_app login" >/dev/null
+  pg pg_restore --no-owner --exit-on-error < "$work/backup.dump"
   say "What the backup contains"
-  docker exec "$name" psql -U postgres -d restore -c "$counts_sql"
-  echo "Last change recorded in the backup (UTC): $(docker exec "$name" psql -At -U postgres -d restore -c "$last_sql")"
+  pg psql -c "$counts_sql"
+  echo "Last change recorded in the backup (UTC): $(pg psql -At -c "$last_sql")"
   record restore-test "$which"
   say "Restore test passed: $which opens and its records are readable. Note the figures in the restore-test log (deploy/RESTORE-TEST.md)."
   exit 0
@@ -67,7 +75,7 @@ say "Stopping the app"
 compose stop app
 say "Restoring $which"
 pg_tool pg_restore --clean --if-exists --exit-on-error --single-transaction --dbname="$(owner_url)" < "$work/backup.dump"
-pg_tool psql -q "$(owner_url)" -c "$counts_sql"
+pg_tool psql --dbname="$(owner_url)" -c "$counts_sql"
 say "Updating the database to this version and starting the app"
 compose run --rm -T tools pnpm -s db:setup
 compose up -d app
