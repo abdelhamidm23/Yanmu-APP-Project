@@ -13,7 +13,8 @@ import { hashPassword } from "better-auth/crypto";
 import * as schema from "../src/db/schema";
 import { DEMO_ACCOUNTS } from "../src/lib/demo";
 
-if (process.env.NODE_ENV === "production" && process.env.DEMO_MODE !== "true") {
+// Never on the real server (APP_ENV=production), even if DEMO_MODE was set there by mistake.
+if (process.env.APP_ENV === "production" || (process.env.NODE_ENV === "production" && process.env.DEMO_MODE !== "true")) {
   console.error("Refusing to seed test accounts in production (only allowed when DEMO_MODE=true).");
   process.exit(1);
 }

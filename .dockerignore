@@ -2,5 +2,11 @@ node_modules
 .next
 .git
 .env
+.env.*
+!.env.example
+.deploy
+backups
 playwright-report
 test-results
+coverage
+.backup-passphrase

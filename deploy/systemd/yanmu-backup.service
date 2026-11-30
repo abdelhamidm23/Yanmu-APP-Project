@@ -1,0 +1,11 @@
+[Unit]
+Description=Yanmu nursery app: encrypted database backup to the second place in Egypt
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=yanmu
+WorkingDirectory=/opt/yanmu
+ExecStart=/opt/yanmu/deploy/backup.sh
+TimeoutStartSec=2h

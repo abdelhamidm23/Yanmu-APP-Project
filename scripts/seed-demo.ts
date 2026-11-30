@@ -23,7 +23,8 @@ import { seedDemoMoney } from "./seed-demo-money";
 import { seedDemoSafety } from "./seed-demo-safety";
 import { seedDemoClosing } from "./seed-demo-closing";
 
-if (process.env.NODE_ENV === "production" && process.env.DEMO_MODE !== "true") {
+// Never on the real server (APP_ENV=production), even if DEMO_MODE was set there by mistake.
+if (process.env.APP_ENV === "production" || (process.env.NODE_ENV === "production" && process.env.DEMO_MODE !== "true")) {
   console.error("Refusing to add demo data in production (only allowed when DEMO_MODE=true).");
   process.exit(1);
 }

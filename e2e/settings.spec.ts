@@ -50,7 +50,7 @@ test.describe("settings (Phase 1)", () => {
     await page.locator("#u-email").fill(email);
     await page.getByRole("checkbox", { name: "Teacher · Yanmu" }).check();
     await page.getByRole("button", { name: "Add a user" }).click();
-    await expect(page.getByTestId("temp-password")).toHaveText(/^[A-Z][a-z]+-\d{4}-[A-Z][a-z]+$/);
+    await expect(page.getByTestId("temp-password")).toHaveText(/^[A-Z][a-z]+-\d{4}-[A-Z][a-z]+-\d{4}$/);
     await page.goto("/en/settings/users");
     await expect(page.getByTestId("user-list")).toContainText(email);
 

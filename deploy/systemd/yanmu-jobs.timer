@@ -1,0 +1,10 @@
+[Unit]
+Description=Yanmu nursery app: money jobs at 00:30 and 09:05 Cairo time (scripts/jobs.ts)
+
+[Timer]
+OnCalendar=*-*-* 00:30:00 Africa/Cairo
+OnCalendar=*-*-* 09:05:00 Africa/Cairo
+Persistent=true
+
+[Install]
+WantedBy=timers.target

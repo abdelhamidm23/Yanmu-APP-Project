@@ -243,7 +243,8 @@
       "invalid": "Some values are not valid. Check the fields and try again.",
       "unknown": "Could not save. Try again.",
       "self": "You cannot change your own roles. Ask another manager.",
-      "notFound": "Not found."
+      "notFound": "Not found.",
+      "ownerOnly": "Only the owner can change the account of the owner or a company manager."
     },
     "common": {
       "save": "Save",
@@ -970,7 +971,7 @@
     "rollDone": "Done: {present} of {enrolled} present",
     "rollPartial": "{marked} of {enrolled} marked",
     "myRoomTitle": "My class",
-    "noAssignedRoom": "You are not assigned to a class yet. Ask the branch manager (Settings → Users → classes)."
+    "noAssignedRoom": "You are not assigned to a class yet. Ask your branch manager to have the company manager link you to your class (Settings → Users and roles)."
   },
   "today": {
     "title": "Today",

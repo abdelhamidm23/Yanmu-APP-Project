@@ -9,7 +9,7 @@ type T = (key: string) => string;
  * branch names instead of ids, Yes/No instead of true/false.
  */
 /** Medical text is stored in the audit log only as a fingerprint (drizzle/0004); never show it. */
-const PRIVATE_FIELDS = new Set(["allergies", "conditions", "medications", "doctor_contact"]);
+const PRIVATE_FIELDS = new Set(["allergies", "conditions", "medications", "doctor_contact", "pin_hash"]);
 
 export function auditFormatter(t: T, has: (key: string) => boolean, names: ReadonlyMap<string, string>) {
   const value = (field: string, v: string | undefined) => {

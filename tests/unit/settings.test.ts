@@ -83,7 +83,7 @@ describe("role grants", () => {
   });
 
   it("makes readable temporary passwords", () => {
-    expect(temporaryPassword()).toMatch(/^[A-Z][a-z]+-\d{4}-[A-Z][a-z]+$/);
+    expect(temporaryPassword()).toMatch(/^[A-Z][a-z]+-\d{4}-[A-Z][a-z]+-\d{4}$/);
   });
 });
 
