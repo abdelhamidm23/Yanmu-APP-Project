@@ -114,7 +114,7 @@ jobs:
         run: deploy/deploy.sh HEAD
       - name: The app answers through HTTPS (Caddy) and refuses to run unsafely
         run: |
-          curl -fsk https://localhost/api/health
+          curl -fsk --retry 10 --retry-delay 2 --retry-all-errors https://localhost/api/health
           curl -fsk -o /dev/null -w '%{http_code}\n' https://localhost/ar/login
           curl -fskI https://localhost/ar/login | grep -i strict-transport-security
       - name: deploy/backup.sh makes an encrypted backup and copies it away

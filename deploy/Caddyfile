@@ -19,9 +19,12 @@
 		max_size 25MB
 	}
 
+	# No health checks of its own here: they would keep visitors out for up to their interval after
+	# every restart. Docker and deploy/deploy.sh check the app's health instead. If the app is still
+	# starting, Caddy retries for a few seconds before answering.
 	reverse_proxy app:3000 {
-		health_uri /api/health
-		health_interval 30s
+		lb_try_duration 10s
+		lb_try_interval 500ms
 	}
 
 	log {
